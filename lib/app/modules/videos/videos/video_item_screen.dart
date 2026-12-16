@@ -49,7 +49,9 @@ class _VideoItemScreenState extends State<VideoItemScreen> {
 
     loadLikeStatus();
 
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.video['url']))
+    _controller = VideoPlayerController.networkUrl(
+      Uri.parse(appBaseUrl).resolve(widget.video['url'] as String),
+    )
       ..initialize().then((_) {
         
         if (!mounted) return;
@@ -65,12 +67,6 @@ class _VideoItemScreenState extends State<VideoItemScreen> {
         _controller.setLooping(true);
      
       });
-
-      if (widget.isActive) {
-
-      _controller.play();
-      
-    }
 
   }
 

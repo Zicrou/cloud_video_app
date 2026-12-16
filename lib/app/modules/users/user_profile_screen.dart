@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cloud_video_app/app/core/values/endpoints.dart';
 import 'package:cloud_video_app/app/data/services/follow_service.dart';
 import 'package:cloud_video_app/app/data/services/video_thumbnail_service.dart';
 import 'package:cloud_video_app/app/modules/follows/follow_users_screen.dart';
@@ -10,13 +11,11 @@ import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 
 final logger = Logger();
+
 class UserProfileScreen extends StatefulWidget {
   final int userId;
 
-  const UserProfileScreen({
-    super.key,
-    required this.userId,
-  });
+  const UserProfileScreen({super.key, required this.userId});
 
   @override
   State<UserProfileScreen> createState() => _UserProfileScreenState();
@@ -37,8 +36,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   List<dynamic> videos = [];
   bool isLoadingVideos = true;
 
-  final VideoThumbnailService _thumbnailService =
-    VideoThumbnailService();
+  final VideoThumbnailService _thumbnailService = VideoThumbnailService();
 
   @override
   void initState() {
@@ -66,14 +64,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         isMe = response['is_me'] == true;
       });
 
-      _followController.isFollowing.value =
-          response['is_following'] == true;
+      _followController.isFollowing.value = response['is_following'] == true;
     } catch (e, s) {
-      logger.e(
-        'Error loading user profile',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error loading user profile', error: e, stackTrace: s);
     } finally {
       if (!mounted) return;
 
@@ -103,18 +96,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   void dispose() {
-    Get.delete<FollowsController>(
-      tag: 'user_${widget.userId}',
-    );
+    Get.delete<FollowsController>(tag: 'user_${widget.userId}');
 
     super.dispose();
   }
 
   Future<void> _loadVideos() async {
     try {
-      final result = await _followService.getUserVideos(
-        widget.userId,
-      );
+      final result = await _followService.getUserVideos(widget.userId);
 
       if (!mounted) return;
 
@@ -123,11 +112,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         isLoadingVideos = false;
       });
     } catch (e, s) {
-      logger.e(
-        'Error loading user videos',
-        error: e,
-        stackTrace: s,
-      );
+      logger.e('Error loading user videos', error: e, stackTrace: s);
 
       if (!mounted) return;
 
@@ -140,37 +125,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (isLoadingProfile) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(userName),
-      ),
+      appBar: AppBar(title: Text(userName)),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            const CircleAvatar(
-              radius: 50,
-              child: Icon(
-                Icons.person,
-                size: 50,
-              ),
-            ),
+            const CircleAvatar(radius: 50, child: Icon(Icons.person, size: 50)),
 
             const SizedBox(height: 16),
 
             Text(
               userName,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 20),
@@ -187,12 +157,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                     );
                   },
-                  child: _statItem(
-                    count: followersCount,
-                    label: 'Followers',
-                  ),
+                  child: _statItem(count: followersCount, label: 'Followers'),
                 ),
-                
 
                 const SizedBox(width: 40),
 
@@ -205,12 +171,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                     );
                   },
-                  child: _statItem(
-                    count: followingCount,
-                    label: 'Following',
-                  ),
+                  child: _statItem(count: followingCount, label: 'Following'),
                 ),
-                
               ],
             ),
 
@@ -228,9 +190,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(
                             _followController.isFollowing.value
@@ -240,42 +200,31 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                 );
               }),
-              const SizedBox(height: 30),
+            const SizedBox(height: 30),
 
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Vidéos',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Vidéos',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
+            ),
 
-              const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-              Expanded(
-                child: _buildVideos(),
-              ),
+            Expanded(child: _buildVideos()),
           ],
         ),
       ),
     );
   }
 
-  Widget _statItem({
-    required int count,
-    required String label,
-  }) {
+  Widget _statItem({required int count, required String label}) {
     return Column(
       children: [
         Text(
           '$count',
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         Text(label),
       ],
@@ -284,17 +233,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   Widget _buildVideos() {
     if (isLoadingVideos) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (videos.isEmpty) {
-      return const Center(
-        child: Text(
-          'Aucune vidéo',
-        ),
-      );
+      return const Center(child: Text('Aucune vidéo'));
     }
 
     return GridView.builder(
@@ -310,12 +253,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
         return GestureDetector(
           onTap: () {
-            Get.to(
-              () => VideoItemScreen(
-                video: video,
-                isActive: true,
-              ),
-            );
+            Get.to(() => VideoItemScreen(video: video, isActive: true));
           },
           child: Stack(
             fit: StackFit.expand,
@@ -337,35 +275,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
-  Widget _buildVideoThumbnail(
-    Map<String, dynamic> video,
-  ) {
+  Widget _buildVideoThumbnail(Map<String, dynamic> video) {
     final videoUrl = video['url'] as String;
 
     return FutureBuilder<File?>(
       future: _thumbnailService.generateThumbnail(videoUrl),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-            ),
-          );
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
 
         if (snapshot.hasError || snapshot.data == null) {
-          return const Center(
-            child: Icon(
-              Icons.video_library,
-              size: 40,
-            ),
-          );
+          return const Center(child: Icon(Icons.video_library, size: 40));
         }
 
-        return Image.file(
-          snapshot.data!,
-          fit: BoxFit.cover,
-        );
+        return Image.file(snapshot.data!, fit: BoxFit.cover);
       },
     );
   }
